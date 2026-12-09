@@ -15,7 +15,7 @@ import java.util.Set;
 public class HomeGuardService extends AccessibilityService {
     private final Set<String> homePackages = new HashSet<>();
     private long lastLaunchTime = 0L;
-    private static final long LAUNCH_COOLDOWN_MS = 150L;
+    private static final long LAUNCH_COOLDOWN_MS = 0L;
 
     @Override
     protected void onServiceConnected() {
