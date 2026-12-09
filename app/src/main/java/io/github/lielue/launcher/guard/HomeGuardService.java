@@ -53,6 +53,23 @@ public class HomeGuardService extends AccessibilityService {
             }
         } catch (Exception ignored) {}
     }
+    private void bringAppToFront() {
+        try {
+            android.app.ActivityManager am = (android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE);
+            MainActivity currentInstance = MainActivity.getInstance();
+            if (am != null && currentInstance != null) {
+                am.moveTaskToFront(currentInstance.getTaskId(), android.app.ActivityManager.MOVE_TASK_NO_USER_ACTION);
+                return;
+            }
+        } catch (Exception ignored) {}
+
+        try {
+            Intent launchIntent = new Intent(this, MainActivity.class);
+            launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_NO_ANIMATION);
+            startActivity(launchIntent);
+        } catch (Exception ignored) {}
+    }
+
 
     @Override
     public void onAccessibilityEvent(AccessibilityEvent event) {
@@ -104,10 +121,8 @@ public class HomeGuardService extends AccessibilityService {
         }
 
         if (homePackages.contains(pkg)) {
-            // El cooldown aplica a teclas, pero si el launcher stock logra aparecer en pantalla, rescate instantáneo sin animación
-            Intent launchIntent = new Intent(this, MainActivity.class);
-            launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_NO_ANIMATION);
-            startActivity(launchIntent);
+            // Rescate inmediato mediante moveTaskToFront (eludiendo ActivityStarter rate-limiter)
+            bringAppToFront();
         }
     }
 
@@ -137,9 +152,7 @@ public class HomeGuardService extends AccessibilityService {
                     } catch (Exception ignored) {}
 
                     if (!alreadyHome) {
-                        Intent launchIntent = new Intent(this, MainActivity.class);
-                        launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_NO_ANIMATION);
-                        startActivity(launchIntent);
+                        bringAppToFront();
                     }
                 }
             }
