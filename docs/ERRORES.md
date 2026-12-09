@@ -1,4 +1,4 @@
 # Bitácora de Errores y Soluciones
 
-- **Mejora:** Interceptar tanto `ACTION_DOWN` como `ACTION_UP` de `KEYCODE_HOME` en `onKeyEvent` y precargar lista masiva de launchers conocidos en `onServiceConnected()` para eliminar el parpadeo inicial en frío del launcher stock.
+- **Mejora Anti-escape:** Interceptar `KEYCODE_HOME` exclusivamente en `ACTION_DOWN` (consumiendo `ACTION_DOWN` y `ACTION_UP`) para cortar de raíz la transición al stock launcher. Además, implementar `onPause()` defensivo en `MainActivity` para forzar `bringToFront()` instantáneo si alguna ráfaga de HOME lograra desbancar el foco.
 

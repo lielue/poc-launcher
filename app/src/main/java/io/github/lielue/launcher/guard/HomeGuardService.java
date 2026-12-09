@@ -120,11 +120,13 @@ public class HomeGuardService extends AccessibilityService {
     protected boolean onKeyEvent(KeyEvent event) {
         int keyCode = event.getKeyCode();
         if (keyCode == KeyEvent.KEYCODE_HOME) {
-            // Interceptar ACTION_DOWN y ACTION_UP para anular por completo el parpadeo del launcher stock
-            Intent launchIntent = new Intent(this, MainActivity.class);
-            launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-            startActivity(launchIntent);
-            return true;
+            // Solo actuar en ACTION_DOWN para interceptar antes de que el sistema inicie la transición al stock
+            if (event.getAction() == KeyEvent.ACTION_DOWN) {
+                Intent launchIntent = new Intent(this, MainActivity.class);
+                launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                startActivity(launchIntent);
+            }
+            return true; // Consumir siempre ACTION_DOWN y ACTION_UP de HOME
         }
         return super.onKeyEvent(event);
     }
