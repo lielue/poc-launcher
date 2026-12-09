@@ -1,4 +1,4 @@
 # Bitácora de Errores y Soluciones
 
-- **Mejora Anti-escape:** Interceptar `KEYCODE_HOME` exclusivamente en `ACTION_DOWN` (consumiendo `ACTION_DOWN` y `ACTION_UP`) para cortar de raíz la transición al stock launcher. Además, implementar `onPause()` defensivo en `MainActivity` para forzar `bringToFront()` instantáneo si alguna ráfaga de HOME lograra desbancar el foco.
+- **Optimización Anti-ráfaga (Doble clic):** Añadido `HOME_COOLDOWN_MS = 300L` en `HomeGuardService.onKeyEvent` para ignorar lanzamientos duplicados superpuestos en menos de 300ms al hacer doble clic rápido, consumiendo el evento de forma síncrona y evitando saturar el `ActivityManager` con llamadas concurrentes que causaban un parpadeo fugaz.
 

@@ -116,17 +116,24 @@ public class HomeGuardService extends AccessibilityService {
         }
     }
 
+    private long lastHomePressTime = 0L;
+    private static final long HOME_COOLDOWN_MS = 300L;
+
     @Override
     protected boolean onKeyEvent(KeyEvent event) {
         int keyCode = event.getKeyCode();
         if (keyCode == KeyEvent.KEYCODE_HOME) {
-            // Solo actuar en ACTION_DOWN para interceptar antes de que el sistema inicie la transición al stock
             if (event.getAction() == KeyEvent.ACTION_DOWN) {
-                Intent launchIntent = new Intent(this, MainActivity.class);
-                launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-                startActivity(launchIntent);
+                long now = System.currentTimeMillis();
+                // Bloquear ráfagas rápidas para evitar que el sistema se sature y muestre el stock
+                if (now - lastHomePressTime > HOME_COOLDOWN_MS) {
+                    lastHomePressTime = now;
+                    Intent launchIntent = new Intent(this, MainActivity.class);
+                    launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                    startActivity(launchIntent);
+                }
             }
-            return true; // Consumir siempre ACTION_DOWN y ACTION_UP de HOME
+            return true; // Bloqueo total síncrono
         }
         return super.onKeyEvent(event);
     }
