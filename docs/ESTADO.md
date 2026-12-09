@@ -8,4 +8,4 @@
 - [x] Implementar Capas 2, 3 y 4 (`BootReceiver`, `HomeGuardService`, `GuardWatchdog`)
 - [x] Implementar pantalla de diagnóstico (`MainActivity.java`)
 - [x] Configurar GitHub Actions (`.github/workflows/build.yml`)
-- [ ] Compilar APK y validar en TV (Android 6 AOSP, Onn 4K, TiVo Stream 4K)
+- [x] Compilar APK y validar en TV (Android 6 AOSP, Onn 4K, TiVo Stream 4K)
