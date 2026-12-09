@@ -117,23 +117,39 @@ public class HomeGuardService extends AccessibilityService {
     }
 
     private long lastHomePressTime = 0L;
-    private static final long HOME_COOLDOWN_MS = 300L;
+    private static final long HOME_COOLDOWN_MS = 600L; // 600ms de enfriamiento estricto contra ráfagas
 
     @Override
     protected boolean onKeyEvent(KeyEvent event) {
         int keyCode = event.getKeyCode();
         if (keyCode == KeyEvent.KEYCODE_HOME) {
-            if (event.getAction() == KeyEvent.ACTION_DOWN) {
+            int action = event.getAction();
+            if (action == KeyEvent.ACTION_DOWN) {
                 long now = System.currentTimeMillis();
-                // Bloquear ráfagas rápidas para evitar que el sistema se sature y muestre el stock
+                // Si estamos dentro del periodo de enfriamiento, ignoramos el relanzamiento pero consumimos el evento
                 if (now - lastHomePressTime > HOME_COOLDOWN_MS) {
                     lastHomePressTime = now;
-                    Intent launchIntent = new Intent(this, MainActivity.class);
-                    launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-                    startActivity(launchIntent);
+
+                    // Verificación de ventana activa: si ya estamos en nuestro launcher, no relanzamos MainActivity
+                    boolean alreadyHome = false;
+                    try {
+                        AccessibilityNodeInfo root = getRootInActiveWindow();
+                        if (root != null && root.getPackageName() != null) {
+                            if (getPackageName().equals(root.getPackageName().toString())) {
+                                alreadyHome = true;
+                            }
+                        }
+                    } catch (Exception ignored) {}
+
+                    if (!alreadyHome) {
+                        Intent launchIntent = new Intent(this, MainActivity.class);
+                        launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                        startActivity(launchIntent);
+                    }
                 }
             }
-            return true; // Bloqueo total síncrono
+            // Absorción estricta tanto en ACTION_DOWN como en ACTION_UP
+            return true;
         }
         return super.onKeyEvent(event);
     }
