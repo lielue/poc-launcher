@@ -1,0 +1,2 @@
+rootProject.name = "poc-launcher"
+include ":app"
