@@ -22,12 +22,21 @@ public class HomeGuardService extends AccessibilityService {
     protected void onServiceConnected() {
         super.onServiceConnected();
         refreshHomePackages();
+        // Precargar lista ampliada de launchers conocidos para evitar delay en primer toque
+        homePackages.add("com.tivo.hydra.app");
+        homePackages.add("com.google.android.tvlauncher");
+        homePackages.add("com.google.android.apps.tv.launcherx");
+        homePackages.add("com.amazon.tv.launcher");
+        homePackages.add("com.xiaomi.android.tvlauncher");
     }
 
     private void refreshHomePackages() {
         homePackages.clear();
         homePackages.add("com.tivo.hydra.app");
         homePackages.add("com.google.android.tvlauncher");
+        homePackages.add("com.google.android.apps.tv.launcherx");
+        homePackages.add("com.amazon.tv.launcher");
+        homePackages.add("com.xiaomi.android.tvlauncher");
         try {
             PackageManager pm = getPackageManager();
             Intent intent = new Intent(Intent.ACTION_MAIN);
@@ -109,7 +118,9 @@ public class HomeGuardService extends AccessibilityService {
 
     @Override
     protected boolean onKeyEvent(KeyEvent event) {
-        if (event.getKeyCode() == KeyEvent.KEYCODE_HOME && event.getAction() == KeyEvent.ACTION_UP) {
+        int keyCode = event.getKeyCode();
+        if (keyCode == KeyEvent.KEYCODE_HOME) {
+            // Interceptar ACTION_DOWN y ACTION_UP para anular por completo el parpadeo del launcher stock
             Intent launchIntent = new Intent(this, MainActivity.class);
             launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
             startActivity(launchIntent);
