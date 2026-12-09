@@ -107,5 +107,16 @@ public class HomeGuardService extends AccessibilityService {
     }
 
     @Override
+    @Override
+    protected boolean onKeyEvent(android.view.KeyEvent event) {
+        if (event.getKeyCode() == android.view.KeyEvent.KEYCODE_HOME && event.getAction() == android.view.KeyEvent.ACTION_UP) {
+            android.content.Intent launchIntent = new android.content.Intent(this, MainActivity.class);
+            launchIntent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP | android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(launchIntent);
+            return true; // Bloquea evento HOME original
+        }
+        return super.onKeyEvent(event);
+    }
+
     public void onInterrupt() {}
 }
