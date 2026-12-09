@@ -104,14 +104,9 @@ public class HomeGuardService extends AccessibilityService {
         }
 
         if (homePackages.contains(pkg)) {
-            long now = System.currentTimeMillis();
-            if (now - lastLaunchTime < LAUNCH_COOLDOWN_MS) {
-                return;
-            }
-            lastLaunchTime = now;
-
+            // El cooldown aplica a teclas, pero si el launcher stock logra aparecer en pantalla, rescate instantáneo sin animación
             Intent launchIntent = new Intent(this, MainActivity.class);
-            launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_NO_ANIMATION);
             startActivity(launchIntent);
         }
     }
@@ -143,7 +138,7 @@ public class HomeGuardService extends AccessibilityService {
 
                     if (!alreadyHome) {
                         Intent launchIntent = new Intent(this, MainActivity.class);
-                        launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                        launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_NO_ANIMATION);
                         startActivity(launchIntent);
                     }
                 }

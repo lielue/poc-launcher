@@ -1,7 +1,7 @@
 # Bitácora de Errores y Soluciones
 
-- **Blindaje Total Anti-carrera (Ráfaga y Doble Clic):** Arquitectura de 3 filtros en `HomeGuardService.onKeyEvent`:
-  1. **Cooldown de 600ms (`HOME_COOLDOWN_MS`):** Ignora lanzamientos redundantes en ráfagas rápidas consumiendo el evento.
-  2. **Verificación de Ventana Activa:** Si el paquete activo actual ya es `poc-launcher`, no se ejecuta `startActivity()` redundante, eliminando el parpadeo.
-  3. **Absorción Estricta:** Se devuelve `true` tanto en `ACTION_DOWN` como en `ACTION_UP` para neutralizar por completo los eventos HOME duplicados.
+- **Blindaje Definitivo Anti-fuga (3 Frentes):** 
+  1. `MainActivity.dispatchKeyEvent`: Absorción total de `KEYCODE_HOME` a nivel de Activity.
+  2. **Cero Animaciones:** Uso de `FLAG_ACTIVITY_REORDER_TO_FRONT | FLAG_ACTIVITY_NO_ANIMATION` y `android:windowAnimationStyle="@null"` en `styles.xml` para transacciones instantáneas (0 ms).
+  3. **Rescate Inmediato en `onAccessibilityEvent`:** Removido el cooldown en detección de ventana para que el rescate ante intrusión del stock launcher sea instantáneo y sin retrasos.
 

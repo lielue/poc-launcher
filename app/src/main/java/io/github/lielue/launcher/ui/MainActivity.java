@@ -35,13 +35,20 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
-        // Si perdemos el foco (ej. intento de escape a stock launcher), autotraernos al frente de inmediato
         try {
             Intent bringToFront = new Intent(this, MainActivity.class);
-            bringToFront.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            bringToFront.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_NO_ANIMATION);
             startActivity(bringToFront);
         } catch (Exception ignored) {}
     }
+    @Override
+    public boolean dispatchKeyEvent(android.view.KeyEvent event) {
+        if (event.getKeyCode() == android.view.KeyEvent.KEYCODE_HOME) {
+            return true; // Consumir DOWN y UP a nivel de Activity
+        }
+        return super.dispatchKeyEvent(event);
+    }
+
 
     private void buildUi() {
         LinearLayout root = new LinearLayout(this);
