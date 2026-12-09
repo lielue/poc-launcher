@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.view.accessibility.AccessibilityEvent;
+import android.view.accessibility.AccessibilityNodeInfo;
 import io.github.lielue.launcher.ui.MainActivity;
 import java.util.HashSet;
 import java.util.List;
@@ -14,7 +15,7 @@ import java.util.Set;
 public class HomeGuardService extends AccessibilityService {
     private final Set<String> homePackages = new HashSet<>();
     private long lastLaunchTime = 0L;
-    private static final long LAUNCH_COOLDOWN_MS = 600L;
+    private static final long LAUNCH_COOLDOWN_MS = 150L;
 
     @Override
     protected void onServiceConnected() {
@@ -59,12 +60,20 @@ public class HomeGuardService extends AccessibilityService {
             refreshHomePackages();
         }
 
-        CharSequence pkgName = event.getPackageName();
-        if (pkgName == null) {
+        String pkg = null;
+        if (event.getPackageName() != null) {
+            pkg = event.getPackageName().toString();
+        } else {
+            AccessibilityNodeInfo root = getRootInActiveWindow();
+            if (root != null && root.getPackageName() != null) {
+                pkg = root.getPackageName().toString();
+            }
+        }
+
+        if (pkg == null) {
             return;
         }
 
-        String pkg = pkgName.toString();
         String lowerPkg = pkg.toLowerCase(Locale.ROOT);
 
         // Nunca bloquear ajustes del sistema ni nuestro propio launcher

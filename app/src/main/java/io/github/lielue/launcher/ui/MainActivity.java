@@ -87,6 +87,7 @@ public class MainActivity extends Activity {
         root.addView(settingsButton);
 
         setContentView(root);
+        settingsButton.requestFocus();
         updateServiceStatus();
     }
 
@@ -97,9 +98,13 @@ public class MainActivity extends Activity {
             statusTextView.setText("● HomeGuardService: ACTIVO");
             statusTextView.setTextColor(Color.GREEN);
         } else {
-            statusTextView.setText("● HomeGuardService: INACTIVO");
-            statusTextView.setTextColor(Color.RED);
+            statusViewInactive();
         }
+    }
+
+    private void statusViewInactive() {
+        statusTextView.setText("● HomeGuardService: INACTIVO");
+        statusTextView.setTextColor(Color.RED);
     }
 
     private boolean isAccessibilityServiceActive() {
@@ -120,5 +125,10 @@ public class MainActivity extends Activity {
             }
         } catch (Exception ignored) {}
         return false;
+    }
+
+    @Override
+    public void onBackPressed() {
+        // Bloquear botón Atrás en la pantalla principal del launcher
     }
 }
