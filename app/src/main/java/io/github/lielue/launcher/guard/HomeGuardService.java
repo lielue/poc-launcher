@@ -3,6 +3,7 @@ package io.github.lielue.launcher.guard;
 import android.accessibilityservice.AccessibilityService;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.view.KeyEvent;
 import android.content.pm.ResolveInfo;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
@@ -107,13 +108,12 @@ public class HomeGuardService extends AccessibilityService {
     }
 
     @Override
-    @Override
-    protected boolean onKeyEvent(android.view.KeyEvent event) {
-        if (event.getKeyCode() == android.view.KeyEvent.KEYCODE_HOME && event.getAction() == android.view.KeyEvent.ACTION_UP) {
-            android.content.Intent launchIntent = new android.content.Intent(this, MainActivity.class);
-            launchIntent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP | android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP);
+    protected boolean onKeyEvent(KeyEvent event) {
+        if (event.getKeyCode() == KeyEvent.KEYCODE_HOME && event.getAction() == KeyEvent.ACTION_UP) {
+            Intent launchIntent = new Intent(this, MainActivity.class);
+            launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
             startActivity(launchIntent);
-            return true; // Bloquea evento HOME original
+            return true;
         }
         return super.onKeyEvent(event);
     }
