@@ -4,15 +4,17 @@ import android.accessibilityservice.AccessibilityService;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
-import android.view.KeyEvent;
 import android.view.accessibility.AccessibilityEvent;
 import io.github.lielue.launcher.ui.MainActivity;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 public class HomeGuardService extends AccessibilityService {
     private final Set<String> homePackages = new HashSet<>();
+    private long lastLaunchTime = 0L;
+    private static final long LAUNCH_COOLDOWN_MS = 600L;
 
     @Override
     protected void onServiceConnected() {
@@ -23,6 +25,7 @@ public class HomeGuardService extends AccessibilityService {
     private void refreshHomePackages() {
         homePackages.clear();
         homePackages.add("com.tivo.hydra.app");
+        homePackages.add("com.google.android.tvlauncher");
         try {
             PackageManager pm = getPackageManager();
             Intent intent = new Intent(Intent.ACTION_MAIN);
@@ -45,28 +48,45 @@ public class HomeGuardService extends AccessibilityService {
         if (event == null || event.getEventType() != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
             return;
         }
+
         CharSequence pkgName = event.getPackageName();
-        if (pkgName != null) {
-            String pkg = pkgName.toString();
-            if (homePackages.contains(pkg)) {
-                Intent launchIntent = new Intent(this, MainActivity.class);
-                launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-                startActivity(launchIntent);
+        if (pkgName == null) {
+            return;
+        }
+
+        String pkg = pkgName.toString();
+        String lowerPkg = pkg.toLowerCase(Locale.ROOT);
+
+        // Nunca bloquear ajustes del sistema ni nuestro propio launcher
+        if (pkg.equals(getPackageName()) || lowerPkg.contains("settings")) {
+            return;
+        }
+
+        // Revisar si la ventana es un menú lateral de ajustes o diálogo del sistema
+        CharSequence className = event.getClassName();
+        if (className != null) {
+            String lowerClass = className.toString().toLowerCase(Locale.ROOT);
+            if (lowerClass.contains("settings")
+                    || lowerClass.contains("dialog")
+                    || lowerClass.contains("accessibility")
+                    || lowerClass.contains("permission")) {
+                return;
             }
+        }
+
+        if (homePackages.contains(pkg)) {
+            long now = System.currentTimeMillis();
+            if (now - lastLaunchTime < LAUNCH_COOLDOWN_MS) {
+                return;
+            }
+            lastLaunchTime = now;
+
+            Intent launchIntent = new Intent(this, MainActivity.class);
+            launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(launchIntent);
         }
     }
 
     @Override
     public void onInterrupt() {}
-
-    @Override
-    protected boolean onKeyEvent(KeyEvent event) {
-        if (event != null && event.getKeyCode() == KeyEvent.KEYCODE_HOME && event.getAction() == KeyEvent.ACTION_DOWN) {
-            Intent launchIntent = new Intent(this, MainActivity.class);
-            launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-            startActivity(launchIntent);
-            return true;
-        }
-        return super.onKeyEvent(event);
-    }
 }
